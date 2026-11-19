@@ -1,0 +1,1126 @@
+<!DOCTYPE html><!--6_0 mobilni-diagnostika-->
+<html lang="cs">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z04Y4RZYFV"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-Z04Y4RZYFV');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kratofon přepisuje řeč v sedmi jazycích: česky, slovensky, anglicky, německy, francouzsky, španělsky a ukrajinsky. Překlad zapnete jedním tlačítkem.">
+    <title>Kratofon 6.0 - mobilní test</title>
+
+    <style>
+        body {
+            background-color: black;
+            color: white;
+            font-family: sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #controls {
+            background: #1a1a1a;
+            padding: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .group {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            border-right: 1px solid #444;
+            padding-right: 8px;
+        }
+
+        button {
+            padding: 6px 10px;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            touch-action: manipulation;
+        }
+
+        #btn-toggle {
+            min-width: 70px;
+            background: #168c20;
+        }
+
+        #btn-toggle.running {
+            background: #a00000;
+        }
+
+        #btn-pip {
+            white-space: nowrap;
+            }
+
+        #btn-pip:hover,
+        #btn-toggle:hover {
+            filter: brightness(1.15);
+        }
+
+        .pip-open {
+            background: #2d5a27 !important;
+        }
+
+        .active-lang {
+            border: 2px solid #ffcc00 !important;
+            background: #444;
+        }
+
+        #output-container {
+            flex-grow: 1;
+            padding: 10px 15px 64px 15px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            display: flex;
+            gap: 20px;
+        }
+
+        .column {
+            flex: 1;
+            font-size: 20px;
+            line-height: 1.3;
+            padding-bottom: 164px;
+            user-select: text;
+            word-break: break-word;
+        }
+
+        #output-en {
+            border-right: 1px dashed #444;
+            padding-right: 15px;
+            display: none;
+        }
+
+        #controls img {
+            width: 100px;
+            height: 35px;
+            margin: 3px 11px 3px 19px;
+        }
+
+        /* Oddělení informace o směru od ovládacích tlačítek. */
+        #main-pair {
+            margin-left: 8px;
+            padding-left: 12px;
+            border-left: 3px solid #fff;
+            white-space: nowrap;
+        }
+        #status-info {
+            font-size: 11px;
+            color: #ffcc00;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        .color-btn {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 1px solid #ffcc00;
+        }
+
+        /* KÁVA */
+        #kafe {
+            width: 38px;
+            height: 34px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #333;
+            border: 1px solid #555;
+        }
+
+        /* Přepíše obecné pravidlo #controls img pro malé logo šálku. */
+        #controls #kafe img {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            object-fit: contain;
+        }
+
+        #coffee-modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            align-items: center;
+            justify-content: center;
+        }
+
+        #coffee-content {
+            width: min(420px, calc(100vw - 30px));
+            max-height: calc(100vh - 30px);
+            overflow-y: auto;
+            background: #1a1a1a;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 8px;
+            padding: 18px 22px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,.55);
+        }
+
+        #coffee-content h3 {
+            margin-top: 0;
+            color: #ffcc00;
+        }
+
+        #coffee-content p {
+            line-height: 1.45;
+        }
+
+        #coffee-content img {
+            width: 150px;
+            height: 150px;
+            margin: 10px auto;
+        }
+
+        #coffee-content button {
+            margin-top: 5px;
+        }
+        .font-size {padding:3px 5px;line-height:1;} .font-size b {font-size:20px;} .font-size small {font-size:9px;}
+    </style>
+</head>
+
+<body>
+    <div id="controls">
+        <a href="https://lkrata.github.io/kratofon/">
+            <img src="images/logo.png" alt="Kratofon">
+        </a>
+
+        <button id="btn-toggle" onclick="toggleRecognition()">START</button>
+        <button id="btn-pip" title="Otevřít plovoucí okno" aria-pressed="false" onclick="togglePip()">PLOVOUCÍ OKNO</button>
+
+        <button id="kafe"
+                onclick="document.getElementById('coffee-modal').style.display='flex'"
+                title="Podpořte vývoj">
+            <img src="images/salek-20.png" alt="Káva">
+        </button>
+
+        <a aria-label="Napsat Kráťovi" title="Napsat Kráťovi" href="mailto:kratofon@gmail.com?subject=Kratofon" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border:1px solid #555;border-radius:4px;background:#333;color:#ffcc00">
+            <svg width="24" height="22" viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m3 5 9 7 9-7"/><g fill="#333"><circle cx="16" cy="17" r="4"/><path d="M16 20c4 0 6-4 8-7l2 8c-3-2-6-2-10-1Z"/></g></svg>
+        </a>
+        <div class="group">
+            <button id="lang-cs" onclick="setLang('cs-CZ')" class="active-lang" aria-pressed="true" title="Česky" aria-label="Česky">CZ</button>
+            <button id="lang-sk" onclick="setLang('sk-SK')" aria-pressed="false" title="Slovensky" aria-label="Slovensky">SK</button>
+            <button id="lang-en" onclick="setLang('en-US')" aria-pressed="false" title="Anglicky" aria-label="Anglicky">EN</button>
+            <button id="lang-de" onclick="setLang('de-DE')" aria-pressed="false" title="Německy" aria-label="Německy">DE</button>
+            <button id="lang-fr" onclick="setLang('fr-FR')" aria-pressed="false" title="Francouzsky" aria-label="Francouzsky">FR</button>
+            <button id="lang-es" onclick="setLang('es-ES')" aria-pressed="false" title="Španělsky" aria-label="Španělsky">ES</button>
+            <button id="lang-uk" onclick="setLang('uk-UA')" aria-pressed="false" title="Українська (ukrajinština)" aria-label="Українська (ukrajinština)">UA</button>
+            <button id="btn-translate" onclick="toggleTranslation()" aria-pressed="false" hidden>Překlad</button>
+            <button id="main-swap" hidden onclick="swapLanguages()" title="Prohodit jazyky" aria-label="Prohodit jazyky">↔</button>
+            <span id="main-pair" aria-live="polite">CZ</span>
+        </div>
+
+        <div class="group">
+            <button class="font-size" onclick="sz(4)" title="Zvětšit písmo" aria-label="Zvětšit písmo"><small>A</small><b>A</b></button>
+            <button class="font-size" onclick="sz(-4)" title="Zmenšit písmo" aria-label="Zmenšit písmo"><b>A</b><small>A</small></button>
+        </div>
+
+        <div class="group">
+            <button class="color-btn" onclick="bg('black')" style="background:black" title="Černé pozadí"></button>
+            <button class="color-btn" onclick="bg('white')" style="background:white" title="Bílé pozadí"></button>
+            <button class="color-btn" onclick="bg('navy')" style="background:navy" title="Modré pozadí"></button>
+            <button class="color-btn" onclick="bg('darkgreen')" style="background:darkgreen" title="Zelené pozadí"></button>
+        </div>
+
+        <div class="group">
+            <button class="color-btn" onclick="fg('white')" style="background:white" title="Bílé písmo"></button>
+            <button class="color-btn" onclick="fg('silver')" style="background:silver" title="Šedé písmo"></button>
+            <button class="color-btn" onclick="fg('yellow')" style="background:yellow" title="Žluté písmo"></button>
+            <button class="color-btn" onclick="fg('navy')" style="background:navy" title="Modré písmo"></button>
+            <button class="color-btn" onclick="fg('black')" style="background:black" title="Černé písmo"></button>
+        </div>
+
+        <button onclick="cp()" title="Kopírovat přepis" aria-label="Kopírovat přepis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:middle"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg></button>
+        <button onclick="cl()" style="background:#600" title="Smazat přepis" aria-label="Smazat přepis">✕</button>
+        <span id="status-info"></span>
+    </div>
+
+    <!-- QR MODAL -->
+    <div id="coffee-modal" onclick="this.style.display='none'">
+        <div id="coffee-content" onclick="event.stopPropagation()">
+            <h3>Kratofon je zdarma</h3>
+            <p>
+                Nicméně budu vděčný za jakoukoli podporu (třeba jen na kafe).
+                Bude mě to motivovat do dalšího vývoje. Díky Kráťa
+            </p>
+            <p>
+                Číslo účtu je 1953595183/0800 nebo QR platba<br>
+                <img src="images/qr-platba-150.png" alt="QR Platba">
+            </p>
+            <p style="user-select:text; -webkit-user-select:text; overflow-wrap:anywhere">
+                <strong>Platba ze zahraničí / International bank transfer</strong><br>
+                Příjemce / Recipient: Ladislav Kratochvíl<br>
+                IBAN: CZ42 0800 0000 0019 5359 5183<br>
+                BIC / SWIFT: GIBACZPX<br>
+                Banka / Bank: Česká spořitelna<br>
+                Zpráva / Reference: Za Kratofon
+            </p>
+            <button onclick="document.getElementById('coffee-modal').style.display='none'">
+                Zavřít
+            </button>
+        </div>
+    </div>
+
+    <div id="output-container">
+        <div id="output-en" class="column"></div>
+
+        <div id="output" class="column">
+            Klikněte na START pro český přepis. Pro jiný jazyk nejdřív vyberte jazyk řeči. Překlad zapnete tlačítkem Překlad. Cílem je čeština; jiný cílový jazyk vyberte jako druhý. Tlačítko ↔ prohodí směr. Vybraný jazyk vypnete opětovným kliknutím; zůstane přepis v druhém jazyce bez překladu.<br>
+
+            <p style="color:#ffcc00; text-align:center; font-weight:normal">
+                Kratofon zatím funguje<br>
+                pouze na stolních PC a noteboocích,<br>
+                v prohlížečích Edge a Chrome.<br>
+                přičemž Edge vrací mnohem lepší rozpoznání mluvy.
+            </p>
+
+            <iframe
+                width="400"
+                height="225"
+                style="display:block; margin:11px auto"
+                src="https://www.youtube.com/embed/eHDv967b1WQ?si=RuOeJvyOepK43z2D"
+                title="Kratofon elektronické ucho v akci"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+<script>
+    const out = document.getElementById('output');
+    const outEn = document.getElementById('output-en');
+    const cnt = document.getElementById('output-container');
+    const statusInfo = document.getElementById('status-info');
+    const mainStartButton = document.getElementById('btn-toggle');
+    const pipMainButton = document.getElementById('btn-pip');
+
+    let run = false;
+    let translateMode = false;
+    let currentLang = 'cs-CZ';
+    let reversed = false;
+    let secondLang = 'cs-CZ';
+    let choosingTarget = false;
+    const sourceLang = () => reversed ? secondLang : currentLang;
+    const targetLang = () => reversed ? currentLang : secondLang;
+    const pairLabel = () => sourceLang() === targetLang() ? shortLang(sourceLang()) : shortLang(sourceLang()) + ' → ' + shortLang(targetLang());
+    const shortLang = lang => lang === 'cs-CZ' ? 'CZ' : lang === 'uk-UA' ? 'UA' : lang.split('-')[0].toUpperCase();
+    let sessionLang = 'cs-CZ';
+    let switchingLanguage = false;
+    let interimText = '';
+    let segments = [];
+    let hasStarted = false;
+
+    let finalTranscript = '';
+    let finalTranscriptEn = '';
+    let lastResultTime = Date.now();
+    const pauseLimit = 2500;
+
+    let currentFontSize = 20;
+    let currentBg = 'black';
+    let currentFg = 'white';
+
+    let pipWindow = null;
+    let pipStartButton = null;
+    let pipOutputCz = null;
+    let pipOutputEn = null;
+    let pipSingleWrap = null;
+    let pipDualWrap = null;
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let rec;
+
+    if (SpeechRecognition) {
+        rec = new SpeechRecognition();
+        rec.lang = 'cs-CZ';
+        rec.interimResults = true;
+        rec.continuous = true;
+
+        rec.onresult = (e) => {
+            if (switchingLanguage) return;
+            interimText = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+                const text = e.results[i][0].transcript;
+                if (e.results[i].isFinal) {
+                    const segment = { text, lang: sessionLang, target: targetLang(), translated: null, pending: false, failed: false };
+                    segments.push(segment);
+                    if (translateMode) translateSegment(segment);
+                } else {
+                    interimText += text;
+                }
+            }
+            renderOutputs();
+        };
+
+        rec.onend = () => {
+            switchingLanguage = false;
+            rec.lang = sourceLang();
+            sessionLang = sourceLang();
+            if (run) {
+                try {
+                    rec.start();
+                } catch (e) {}
+            }
+        };
+
+        rec.onerror = (e) => {
+            if (e.error === 'aborted') return;
+            console.error('Speech Error:', e.error);
+            if (['not-allowed', 'service-not-allowed', 'language-not-supported'].includes(e.error)) {
+                run = false;
+                updatePipStartButton();
+            }
+            statusInfo.innerText = 'CHYBA: ' + e.error.toUpperCase();
+        };
+    } else {
+        alert('Váš prohlížeč nepodporuje rozpoznávání řeči.');
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
+    }
+
+    function getCzHtml(interimTranscript = '') {
+        return finalTranscript + (
+            !translateMode && interimTranscript
+                ? '<br><br><span>' + escapeHtml(interimTranscript) + '</span>'
+                : ''
+        );
+    }
+
+    function getEnHtml(interimTranscript = '') {
+        return finalTranscriptEn + (
+            interimTranscript
+                ? '<br><br><span style="color: yellow;">' +
+                  escapeHtml(interimTranscript) +
+                  '</span>'
+                : ''
+        );
+    }
+
+    function renderOutputs(interimTranscript = interimText) {
+        finalTranscriptEn = segments.map(s => escapeHtml(s.text)).join('<br><br>');
+        finalTranscript = translateMode
+            ? segments.map(s => escapeHtml(s.lang === s.target ? s.text : (s.translated ?? (s.failed ? '[Překlad se nezdařil]' : '…')))).join('<br><br>')
+            : finalTranscriptEn;
+        if (translateMode) {
+            outEn.innerHTML = getEnHtml(interimTranscript);
+            out.innerHTML = finalTranscript;
+        } else {
+            out.innerHTML = getCzHtml(interimTranscript);
+        }
+
+        cnt.scrollTop = cnt.scrollHeight;
+        renderPip(interimTranscript);
+    }
+
+    function renderPip(interimTranscript = interimText) {
+        if (!pipWindow || pipWindow.closed) return;
+
+        if (translateMode) {
+            if (pipSingleWrap) pipSingleWrap.style.display = 'none';
+            if (pipDualWrap) pipDualWrap.style.display = 'grid';
+
+            if (pipOutputEn) {
+                pipOutputEn.innerHTML = getEnHtml(interimTranscript);
+                pipOutputEn.scrollTop = pipOutputEn.scrollHeight;
+            }
+
+            if (pipOutputCz) {
+                pipOutputCz.innerHTML = finalTranscript;
+                pipOutputCz.scrollTop = pipOutputCz.scrollHeight;
+            }
+        } else {
+            if (pipDualWrap) pipDualWrap.style.display = 'none';
+            if (pipSingleWrap) {
+                pipSingleWrap.style.display = 'block';
+                pipSingleWrap.innerHTML = getCzHtml(interimTranscript);
+                pipSingleWrap.scrollTop = pipSingleWrap.scrollHeight;
+            }
+        }
+    }
+
+    function updatePipTranslationButton() {
+        if (!pipWindow || pipWindow.closed) return;
+        const button = pipWindow.document.getElementById('pip-translate');
+        if (!button) return;
+        button.hidden = currentLang === secondLang;
+        button.classList.toggle('translation-on', translateMode);
+        button.setAttribute('aria-pressed', String(translateMode));
+        pipWindow.document.getElementById('pip-pair').textContent = pairLabel();
+        button.textContent = '→ ' + shortLang(targetLang());
+        const swap = pipWindow.document.getElementById('pip-swap');
+        swap.hidden = button.hidden;
+        swap.setAttribute('aria-pressed', String(reversed));
+        swap.classList.toggle('translation-on', reversed);
+        swap.title = 'Prohodit jazyky. Nyní: ' + shortLang(sourceLang()) + ' → ' + shortLang(targetLang());
+        swap.setAttribute('aria-label', swap.title);
+        const label = (translateMode ? 'Vypnout překlad: ' : 'Zapnout překlad: ') + shortLang(sourceLang()) + ' → ' + shortLang(targetLang());
+        button.title = label;
+        button.setAttribute('aria-label', label);
+    }
+
+    function updateLanguageControls() {
+        for (const [id, lang] of [['cs', 'cs-CZ'], ['sk', 'sk-SK'], ['en', 'en-US'], ["de","de-DE"], ["fr","fr-FR"], ["es","es-ES"], ["uk","uk-UA"]]) {
+            const button = document.getElementById('lang-' + id);
+            const selected = lang === currentLang || lang === secondLang;
+            button.classList.toggle('active-lang', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        }
+        const button = document.getElementById('btn-translate');
+        button.hidden = currentLang === secondLang;
+        button.classList.toggle('active-lang', translateMode);
+        button.setAttribute('aria-pressed', String(translateMode));
+        button.textContent = translateMode ? '✓ Překlad' : 'Překlad';
+        button.title = 'Zobrazit originál a překlad: ' + shortLang(sourceLang()) + ' → ' + shortLang(targetLang());
+        document.getElementById('main-swap').hidden = currentLang === secondLang;
+        document.getElementById('main-pair').textContent = pairLabel();
+        outEn.style.display = translateMode ? 'block' : 'none';
+        updatePipTranslationButton();
+    }
+
+    function setLang(lang) {
+        // Druhé kliknutí odebere jazyk z dvojice; poslední jazyk zůstává.
+        if (lang === currentLang || lang === secondLang) {
+            if (currentLang === secondLang) return;
+            const remaining = lang === currentLang ? secondLang : currentLang;
+            currentLang = remaining;
+            secondLang = remaining;
+            reversed = false;
+            choosingTarget = true;
+            translateMode = false;
+            applyDirection();
+            return;
+        }
+        if (choosingTarget && lang !== currentLang) {
+            secondLang = lang;
+            choosingTarget = false;
+        } else {
+            currentLang = lang;
+            secondLang = 'cs-CZ';
+            choosingTarget = true;
+        }
+        reversed = false;
+        if (currentLang === secondLang) translateMode = false;
+        applyDirection();
+    }
+
+    function swapLanguages() {
+        if (currentLang === secondLang) return;
+        choosingTarget = false;
+        reversed = !reversed;
+        translateMode = true;
+        applyDirection();
+        segments.forEach(translateSegment);
+    }
+
+    function applyDirection() {
+        const lang = sourceLang();
+        interimText = '';
+        if (rec) {
+            rec.lang = lang;
+            if (run) {
+                switchingLanguage = true;
+                try { rec.abort(); } catch (e) { switchingLanguage = false; }
+            } else {
+                sessionLang = lang;
+            }
+        }
+        updateLanguageControls();
+        if (hasStarted || segments.length) renderOutputs();
+        else renderPip();
+    }
+
+    function toggleTranslation() {
+        if (currentLang === secondLang) return;
+        choosingTarget = false;
+        translateMode = !translateMode;
+        updateLanguageControls();
+        if (translateMode) segments.forEach(translateSegment);
+        renderOutputs();
+    }
+
+    async function translateSegment(segment) {
+        if (segment.lang === segment.target || segment.translated !== null || segment.pending) return;
+        segment.pending = true;
+        segment.failed = false;
+        updateTranslationStatus();
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+            const source = segment.lang.split('-')[0];
+            const res = await fetch(
+                'https://translate.googleapis.com/translate_a/single' +
+                '?client=gtx&sl=' + source + '&tl=' + segment.target.split('-')[0] + '&dt=t&q=' + encodeURIComponent(segment.text),
+                { signal: controller.signal }
+            );
+            if (!res.ok) throw new Error('Translation HTTP ' + res.status);
+            const data = await res.json();
+            if (!Array.isArray(data?.[0])) throw new Error('Invalid translation');
+            const translated = data[0].map(item => item[0] || '').join('');
+            if (!translated.trim()) throw new Error('Empty translation');
+            segment.translated = translated;
+        } catch (e) {
+            segment.failed = true;
+        } finally {
+            clearTimeout(timer);
+            segment.pending = false;
+            // Smazaný přepis nesmí pozdní odpověď znovu zobrazit.
+            if (segments.includes(segment)) {
+                updateTranslationStatus();
+                renderOutputs();
+            }
+        }
+    }
+
+    function updateTranslationStatus() {
+        statusInfo.innerText = segments.some(s => s.pending) ? 'PŘEKLÁDÁM...'
+            : segments.some(s => s.failed) ? 'CHYBA PŘEKLADU' : '';
+    }
+
+    async function togglePip() {
+        if (pipWindow && !pipWindow.closed) {
+            pipWindow.close();
+            return;
+        }
+
+        if (!('documentPictureInPicture' in window)) {
+            alert(
+                'Plovoucí okno není v tomto prohlížeči podporováno. ' +
+                'Použijte aktuální Microsoft Edge nebo Google Chrome.'
+            );
+            return;
+        }
+
+        try {
+            pipWindow = await documentPictureInPicture.requestWindow({
+                width: 850,
+                height: 300
+            });
+
+            buildPipWindow();
+
+            pipMainButton.innerText = 'PLOVOUCÍ OKNO';
+            pipMainButton.classList.add('pip-open'); pipMainButton.title = 'Zavřít plovoucí okno'; pipMainButton.setAttribute('aria-pressed','true');
+
+            pipWindow.addEventListener('pagehide', () => {
+                // Plovoucí okno je jen druhý pohled na tentýž přepis.
+                // Jeho zavření proto rozpoznávání řeči nezastaví.
+                pipWindow = null;
+                pipStartButton = null;
+                pipOutputCz = null;
+                pipOutputEn = null;
+                pipSingleWrap = null;
+                pipDualWrap = null;
+
+                pipMainButton.innerText = 'PLOVOUCÍ OKNO';
+                pipMainButton.classList.remove('pip-open'); pipMainButton.title = 'Otevřít plovoucí okno'; pipMainButton.setAttribute('aria-pressed','false');
+
+                updatePipStartButton();
+            });
+
+        } catch (e) {
+            console.error(e);
+            alert('Plovoucí okno se nepodařilo otevřít.');
+        }
+    }
+
+    function buildPipWindow() {
+        const doc = pipWindow.document;
+
+        doc.head.innerHTML = `
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+                * { box-sizing: border-box; }
+
+                html, body {
+                    margin: 0;
+                    width: 100%;
+                    height: 100%;
+                    overflow: hidden;
+                    font-family: Arial, Helvetica, sans-serif;
+                    background: ${currentBg};
+                    color: ${currentFg};
+                }
+
+                #pip-pair { position:absolute; top:0; left:0; right:0; height:20px; padding:2px 8px; font:bold 13px sans-serif; background:#222; color:white; }
+                body {
+                    padding-top:20px;
+                    display: flex;
+                }
+
+                #pip-main {
+                    flex: 1;
+                    min-width: 0;
+                    height: 100%;
+                    overflow: hidden;
+                    background: ${currentBg};
+                    color: ${currentFg};
+                }
+
+                #pip-output-single,
+                .pip-col {
+                    height: 100%;
+                    overflow-y: auto;
+                    padding: 12px 14px;
+                    font-size: ${currentFontSize}px;
+                    line-height: 1.30;
+                    word-break: break-word;
+                    user-select: text;
+                    scroll-behavior: smooth;
+                    scrollbar-width: none;
+                }
+
+                #pip-output-single {
+                    display: block;
+                }
+
+                #pip-output-dual {
+                    display: none;
+                    height: 100%;
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                #pip-output-en {
+                    border-right: 2px solid #ffcc00;
+                }
+
+                #pip-placeholder {
+                    opacity: 0.75;
+                }
+
+                #pip-panel {
+                    width: 45px;
+                    flex: 0 0 45px;
+                    height: 100%;
+                    padding: 6px 4px;
+                    background: #222;
+                    border-left: 1px solid #555;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 6px;
+                }
+
+                #pip-panel button {
+                    cursor: pointer;
+                    color: white;
+                    background: #333;
+                    border: 1px solid #666;
+                    border-radius: 5px;
+                    font-weight: bold;
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+
+                .icon-btn {
+                    width: 30px;
+                    height: 30px;
+                    padding: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 17px;
+                    line-height: 1;
+                }
+
+                #pip-translate {
+                    font-size: 9px;
+                    white-space: nowrap;
+                }
+
+                #pip-swap[hidden], #pip-translate[hidden] { display: none; }
+
+                #pip-swap.translation-on, #pip-translate.translation-on {
+                    border: 2px solid #ffcc00;
+                    color: #ffcc00;
+                    background: #444;
+                }
+
+                #pip-panel { overflow-y: auto; }
+                #pip-panel button, #pip-panel .divider { flex-shrink: 0; }
+
+                #pip-start {
+                    background: #168c20;
+                    font-size: 15px;
+                }
+
+                #pip-start.running {
+                    background: #a00000;
+                }
+
+                .divider {
+                    width: 26px;
+                    height: 1px;
+                    background: #555;
+                    margin: 2px 0;
+                }
+            </style>
+        `;
+
+        doc.body.innerHTML = `
+            <div id="pip-pair" aria-live="polite"></div>
+            <div id="pip-main">
+                <div id="pip-output-single">
+                    <span id="pip-placeholder">
+                        Nastavte velikost a umístění okna a klikněte na START.
+                    </span>
+                </div>
+
+                <div id="pip-output-dual">
+                    <div id="pip-output-en" class="pip-col"></div>
+                    <div id="pip-output-cz" class="pip-col"></div>
+                </div>
+            </div>
+
+            <div id="pip-panel">
+                <button id="pip-start" class="icon-btn" title="Start / Stop">▶</button>
+                <div class="divider"></div>
+                <button id="pip-plus" class="icon-btn" title="Větší písmo">+</button>
+                <button id="pip-minus" class="icon-btn" title="Menší písmo">−</button>
+                <button id="pip-translate" class="icon-btn" title="Zapnout překlad do češtiny" aria-label="Zapnout překlad do češtiny" aria-pressed="false" hidden>→ CZ</button>
+                <button id="pip-swap" class="icon-btn" title="Prohodit jazyky" aria-pressed="false" hidden>↔</button>
+            </div>
+        `;
+
+        pipStartButton = doc.getElementById('pip-start');
+        pipSingleWrap = doc.getElementById('pip-output-single');
+        pipDualWrap = doc.getElementById('pip-output-dual');
+        pipOutputCz = doc.getElementById('pip-output-cz');
+        pipOutputEn = doc.getElementById('pip-output-en');
+
+        pipStartButton.addEventListener('click', toggleRecognition);
+        doc.getElementById('pip-plus').addEventListener('click', () => sz(4));
+        doc.getElementById('pip-minus').addEventListener('click', () => sz(-4));
+        doc.getElementById('pip-swap').addEventListener('click', swapLanguages);
+        doc.getElementById('pip-translate').addEventListener('click', toggleTranslation);
+        updatePipTranslationButton();
+
+        applyPipAppearance();
+
+        renderOutputs();
+    }
+
+    function updatePipStartButton() {
+        // Hlavní START/STOP
+        if (mainStartButton) {
+            if (run) {
+                mainStartButton.innerText = 'STOP';
+                mainStartButton.classList.add('running');
+            } else {
+                mainStartButton.innerText = 'START';
+                mainStartButton.classList.remove('running');
+            }
+        }
+
+        // START/STOP v plovoucím okně
+        if (pipStartButton) {
+            if (run) {
+                pipStartButton.innerText = '■';
+                pipStartButton.title = 'Stop';
+                pipStartButton.classList.add('running');
+            } else {
+                pipStartButton.innerText = '▶';
+                pipStartButton.title = 'Start';
+                pipStartButton.classList.remove('running');
+            }
+        }
+    }
+
+    function toggleRecognition() {
+        if (!rec) return;
+        if (run) {
+            stopRecognition();
+        } else {
+            startRecognition();
+        }
+    }
+
+    function startRecognition() {
+        try {
+            rec.lang = sourceLang();
+            sessionLang = sourceLang();
+            hasStarted = true;
+            rec.start();
+            run = true;
+            updatePipStartButton();
+
+            if (
+                out.innerText.includes('Klikněte na START') ||
+                out.innerText.includes('Klikněte na OTEVŘÍT')
+            ) {
+                out.innerHTML = '';
+                outEn.innerHTML = '';
+            }
+
+            if (pipSingleWrap &&
+                pipSingleWrap.innerText.includes('Nastavte velikost a umístění')) {
+                pipSingleWrap.innerHTML = '';
+            }
+
+            lastResultTime = Date.now();
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function stopRecognition() {
+        run = false;
+        try { rec.stop(); } catch (e) {}
+        updatePipStartButton();
+    }
+
+    function sz(d) {
+        currentFontSize = Math.max(12, Math.min(72, currentFontSize + d));
+
+        out.style.fontSize = currentFontSize + 'px';
+        outEn.style.fontSize = currentFontSize + 'px';
+
+        applyPipAppearance();
+    }
+
+    function bg(c) {
+        currentBg = c;
+        document.body.style.backgroundColor = c;
+        cnt.style.backgroundColor = c;
+        applyPipAppearance();
+    }
+
+    function fg(c) {
+        currentFg = c;
+        out.style.color = c;
+        outEn.style.color = c;
+        applyPipAppearance();
+    }
+
+    function applyPipAppearance() {
+        if (!pipWindow || pipWindow.closed) return;
+
+        pipWindow.document.body.style.backgroundColor = currentBg;
+        pipWindow.document.body.style.color = currentFg;
+
+        if (pipSingleWrap) {
+            pipSingleWrap.style.backgroundColor = currentBg;
+            pipSingleWrap.style.color = currentFg;
+            pipSingleWrap.style.fontSize = currentFontSize + 'px';
+        }
+
+        if (pipOutputCz) {
+            pipOutputCz.style.backgroundColor = currentBg;
+            pipOutputCz.style.color = currentFg;
+            pipOutputCz.style.fontSize = currentFontSize + 'px';
+        }
+
+        if (pipOutputEn) {
+            pipOutputEn.style.backgroundColor = currentBg;
+            pipOutputEn.style.color = currentFg;
+            pipOutputEn.style.fontSize = currentFontSize + 'px';
+        }
+
+        updatePipStartButton();
+    }
+
+    function cl() {
+        segments = [];
+        interimText = '';
+        statusInfo.innerText = '';
+        finalTranscript = '';
+        finalTranscriptEn = '';
+        out.innerHTML = '';
+        outEn.innerHTML = '';
+
+        if (pipSingleWrap) {
+            pipSingleWrap.innerHTML = '';
+        }
+        if (pipOutputCz) {
+            pipOutputCz.innerHTML = '';
+        }
+        if (pipOutputEn) {
+            pipOutputEn.innerHTML = '';
+        }
+    }
+
+    function cp() {
+        const textToCopy = translateMode
+            ? `Originál:\n${outEn.innerText}\n\nPřeklad:\n${out.innerText}`
+            : out.innerText;
+
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const old = pipMainButton.innerText;
+            pipMainButton.innerText = 'OK!';
+
+            setTimeout(() => {
+                if (pipWindow && !pipWindow.closed) {
+                    pipMainButton.innerText = 'PLOVOUCÍ OKNO';
+                } else {
+                    pipMainButton.innerText = 'PLOVOUCÍ OKNO';
+                }
+            }, 1000);
+        });
+    }
+</script>
+
+<script>
+// Diagnostika pouze pozoruje původní zpracování rozpoznávání z verze 5.2.
+let diagnostic = null;
+let diagnosticCycle = 0;
+const reportPanel = document.createElement('section');
+reportPanel.id = 'diagnostic-panel';
+reportPanel.hidden = true;
+reportPanel.style.cssText = 'position:fixed;inset:12px;z-index:20000;background:#171717;color:white;padding:16px;overflow:auto;border:2px solid #ffcc00;user-select:text;-webkit-user-select:text';
+reportPanel.innerHTML = `<h2>Kratofon 6.0: report testu</h2>
+<p id="report-state" role="status"></p>
+<p>Report obsahuje rozpoznaný text a údaje o prohlížeči. Odešlete ho zkopírováním nebo jako soubor.</p>
+<button onclick="copyDiagnostic()">KOPÍROVAT REPORT</button>
+<button onclick="downloadDiagnostic()">STÁHNOUT REPORT</button>
+<button onclick="reportPanel.hidden=true">ZAVŘÍT</button>
+<p id="report-copy-state" role="status"></p>
+<textarea id="diagnostic-text" aria-label="Report testu" readonly style="box-sizing:border-box;width:100%;height:55vh;background:#fff;color:#000;font:14px monospace;user-select:text;-webkit-user-select:text"></textarea>`;
+document.body.appendChild(reportPanel);
+const reportButton = document.createElement('button');
+reportButton.textContent = 'REPORT 6.0';
+reportButton.onclick = () => { if (diagnostic) { reportPanel.hidden = false; refreshDiagnostic(); } };
+reportButton.disabled = true;
+document.getElementById('controls').appendChild(reportButton);
+const testHint = document.createElement('div');
+testHint.style.cssText = 'padding:8px;color:#ffcc00;background:#222;flex-shrink:0;font-size:15px';
+testHint.textContent = 'TEST 6.0: START → „Byla jedna malá holčička a ta se jmenovala Červená Karkulka.“ → STOP → KOPÍROVAT REPORT. Každý START zahájí nový report.';
+document.getElementById('controls').after(testHint);
+function diagnosticEvent(type, data = {}) {
+    if (!diagnostic) return;
+    if (diagnostic.events.length < 3000) {
+        diagnostic.events.push({ ms: Date.now() - diagnostic.startedMs, cycle: diagnosticCycle, type, ...data });
+    } else diagnostic.droppedEvents++;
+    if (!reportPanel.hidden) refreshDiagnostic();
+}
+function refreshDiagnostic() {
+    if (!diagnostic) return;
+    document.getElementById('report-state').textContent = diagnostic.ended
+        ? 'Test ukončen. Report je připraven.'
+        : diagnostic.stopRequested ? 'STOP stisknuto. Čekám na ukončení rozpoznávače; report se průběžně doplňuje.' : 'Test probíhá. Report se průběžně doplňuje.';
+    const snapshot = { ...diagnostic, durationMs: Date.now() - diagnostic.startedMs,
+        appState: { run, sessionLang, switchingLanguage, interimText, translateMode,
+            segments: segments.map(s => ({text:s.text, lang:s.lang, target:s.target})) },
+        displayed: { original: translateMode ? outEn.innerText : out.innerText, translation: translateMode ? out.innerText : '' } };
+    document.getElementById('diagnostic-text').value = 'KRATOFON 6.0 / DIAGNOSTIKA MOBILU\n' + JSON.stringify(snapshot, null, 2);
+}
+async function copyDiagnostic() {
+    refreshDiagnostic();
+    const box = document.getElementById('diagnostic-text');
+    try {
+        await navigator.clipboard.writeText(box.value);
+        document.getElementById('report-copy-state').textContent = 'Report zkopírován. Vložte ho do chatu.';
+    } catch (error) {
+        box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+        document.getElementById('report-copy-state').textContent = 'Automatické kopírování se nezdařilo. Text je označený; použijte Kopírovat, nebo STÁHNOUT REPORT.';
+    }
+}
+function downloadDiagnostic() {
+    refreshDiagnostic();
+    const blob = new Blob([document.getElementById('diagnostic-text').value], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'kratofon-6-0-report-' + diagnostic.started.replace(/[:.]/g, '-') + '.txt';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+const originalStartRecognition = startRecognition;
+startRecognition = function () {
+    diagnosticCycle = 0;
+    diagnostic = {version:'6.0-diagnostic-1', baseline:'5.2', started:new Date().toISOString(), startedMs:Date.now(),
+        expected:'Byla jedna malá holčička a ta se jmenovala Červená Karkulka.',
+        userAgent:navigator.userAgent, browserLanguage:navigator.language, secureContext:window.isSecureContext,
+        recognitionAPI:window.SpeechRecognition ? 'SpeechRecognition' : 'webkitSpeechRecognition',
+        settings:{lang:sourceLang(), interimResults:rec.interimResults, continuous:rec.continuous},
+        initialSegments:segments.map(s => s.text), stopRequested:false, ended:false, droppedEvents:0, events:[]};
+    reportPanel.hidden = true;
+    reportButton.disabled = false;
+    document.getElementById('report-copy-state').textContent = '';
+    diagnosticEvent('user-start');
+    originalStartRecognition();
+    if (!run) { reportPanel.hidden=false; refreshDiagnostic(); }
+};
+const originalStopRecognition = stopRecognition;
+stopRecognition = function () {
+    if (diagnostic) diagnostic.stopRequested = true;
+    diagnosticEvent('user-stop');
+    originalStopRecognition();
+    reportPanel.hidden = false;
+    refreshDiagnostic();
+};
+if (rec) {
+    // Obal metod zachytí i automatické restarty a chyby synchronních volání.
+    for (const method of ['start','stop','abort']) {
+        const original = rec[method].bind(rec);
+        rec[method] = function (...args) {
+            if (method === 'start') diagnosticCycle++;
+            diagnosticEvent('call-' + method, {lang:rec.lang});
+            try { return original(...args); }
+            catch (error) { diagnosticEvent('exception-' + method, {name:error.name, message:error.message}); throw error; }
+        };
+    }
+    const originalResult = rec.onresult;
+    rec.onresult = function (event) {
+        diagnosticEvent('result-before', {resultIndex:event.resultIndex, resultCount:event.results.length,
+            switchingLanguage, run, segmentsBefore:segments.length,
+            results:Array.from(event.results, (result, index) => ({index, isFinal:result.isFinal,
+                alternatives:Array.from(result, alternative => ({text:alternative.transcript, confidence:alternative.confidence}))}))});
+        originalResult.call(rec, event);
+        diagnosticEvent('result-after', {segmentCount:segments.length, interimText, texts:segments.map(s => s.text)});
+    };
+    const originalEnd = rec.onend;
+    rec.onend = function (event) {
+        diagnosticEvent('end', {run, switchingLanguage});
+        originalEnd.call(rec, event);
+        if (diagnostic && !run) {
+            diagnostic.ended = true;
+            diagnostic.endedAt = new Date().toISOString();
+            reportPanel.hidden = false;
+            refreshDiagnostic();
+        }
+    };
+    const originalError = rec.onerror;
+    rec.onerror = function (event) {
+        diagnosticEvent('error', {error:event.error, message:event.message || ''});
+        originalError.call(rec, event);
+        if (!run) { reportPanel.hidden=false; refreshDiagnostic(); }
+    };
+    for (const type of ['start','audiostart','soundstart','speechstart','speechend','soundend','audioend','nomatch']) {
+        rec.addEventListener(type, () => diagnosticEvent(type));
+    }
+}
+document.addEventListener('visibilitychange', () => diagnosticEvent('visibility', {state:document.visibilityState}));
+
+</script>
+</body>
+</html>
