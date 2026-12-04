@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--5_2 ostatni-jazyky-->
+<!DOCTYPE html><!--5_4 indikator-->
 <html lang="cs">
 <head>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z04Y4RZYFV"></script>
@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Kratofon přepisuje řeč v sedmi jazycích: česky, slovensky, anglicky, německy, francouzsky, španělsky a ukrajinsky. Překlad zapnete jedním tlačítkem.">
-    <title>Kratofon 5.2 - elektronické ucho</title>
+    <title>Kratofon 5.4 - elektronické ucho</title>
 
     <style>
         body {
@@ -200,14 +200,35 @@
             margin-top: 5px;
         }
         .font-size {padding:3px 5px;line-height:1;} .font-size b {font-size:20px;} .font-size small {font-size:9px;}
+        /* Dva stálé řádky; na úzkém displeji se zalamují celé skupiny. */
+        #controls { flex-direction: column; align-items: stretch; gap: 8px; }
+        .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+        .control-row > .group { flex-shrink: 0; }
+        .language-row .language-group { flex-wrap: wrap; border-right: 0; padding-right: 0; }
+        .app-version { color: silver; font-size: 13px; white-space: nowrap; }
+        #controls .primary-row > a:first-child img { margin-right: 0; }
+        #output:has(.intro-layout) { min-width: 0; }
+        .intro-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        .intro-text, .intro-video { padding: 21px; min-width: 0; }
+        .intro-text { border-right: 1px dashed #444; }
+        .intro-player { display: block; width: 400px; max-width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 auto; border: 0; }
+        @media (max-width: 700px) {
+            .intro-layout { grid-template-columns: minmax(0, 1fr); }
+            .intro-text { border-right: 0; }
+        }
+        .intro-compatibility { margin-top: 21px; font-size: 0.85em; line-height: 1.5; color: #ccc; text-align: left; }
+        .intro-compatibility h2 { margin: 0 0 8px; font-size: 1em; font-weight: bold; color: #ffcc00; }
+        .intro-compatibility p { margin: 0; }
     </style>
 </head>
 
 <body>
     <div id="controls">
+        <div class="control-row primary-row">
         <a href="https://lkrata.github.io/kratofon/">
             <img src="images/logo.png" alt="Kratofon">
         </a>
+        <span class="app-version" aria-label="Verze 5.4">5.4</span>
 
         <button id="btn-toggle" onclick="toggleRecognition()">START</button>
         <button id="btn-pip" title="Otevřít plovoucí okno" aria-pressed="false" onclick="togglePip()">PLOVOUCÍ OKNO</button>
@@ -221,18 +242,7 @@
         <a aria-label="Napsat Kráťovi" title="Napsat Kráťovi" href="mailto:kratofon@gmail.com?subject=Kratofon" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border:1px solid #555;border-radius:4px;background:#333;color:#ffcc00">
             <svg width="24" height="22" viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m3 5 9 7 9-7"/><g fill="#333"><circle cx="16" cy="17" r="4"/><path d="M16 20c4 0 6-4 8-7l2 8c-3-2-6-2-10-1Z"/></g></svg>
         </a>
-        <div class="group">
-            <button id="lang-cs" onclick="setLang('cs-CZ')" class="active-lang" aria-pressed="true" title="Česky" aria-label="Česky">CZ</button>
-            <button id="lang-sk" onclick="setLang('sk-SK')" aria-pressed="false" title="Slovensky" aria-label="Slovensky">SK</button>
-            <button id="lang-en" onclick="setLang('en-US')" aria-pressed="false" title="Anglicky" aria-label="Anglicky">EN</button>
-            <button id="lang-de" onclick="setLang('de-DE')" aria-pressed="false" title="Německy" aria-label="Německy">DE</button>
-            <button id="lang-fr" onclick="setLang('fr-FR')" aria-pressed="false" title="Francouzsky" aria-label="Francouzsky">FR</button>
-            <button id="lang-es" onclick="setLang('es-ES')" aria-pressed="false" title="Španělsky" aria-label="Španělsky">ES</button>
-            <button id="lang-uk" onclick="setLang('uk-UA')" aria-pressed="false" title="Українська (ukrajinština)" aria-label="Українська (ukrajinština)">UA</button>
-            <button id="btn-translate" onclick="toggleTranslation()" aria-pressed="false" hidden>Překlad</button>
-            <button id="main-swap" hidden onclick="swapLanguages()" title="Prohodit jazyky" aria-label="Prohodit jazyky">↔</button>
-            <span id="main-pair" aria-live="polite">CZ</span>
-        </div>
+
 
         <div class="group">
             <button class="font-size" onclick="sz(4)" title="Zvětšit písmo" aria-label="Zvětšit písmo"><small>A</small><b>A</b></button>
@@ -257,6 +267,21 @@
         <button onclick="cp()" title="Kopírovat přepis" aria-label="Kopírovat přepis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:middle"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg></button>
         <button onclick="cl()" style="background:#600" title="Smazat přepis" aria-label="Smazat přepis">✕</button>
         <span id="status-info"></span>
+        </div>
+        <div class="control-row language-row">
+        <div class="group language-group">
+            <button id="lang-cs" onclick="setLang('cs-CZ')" class="active-lang" aria-pressed="true" title="Česky" aria-label="Česky">CZ</button>
+            <button id="lang-sk" onclick="setLang('sk-SK')" aria-pressed="false" title="Slovensky" aria-label="Slovensky">SK</button>
+            <button id="lang-en" onclick="setLang('en-US')" aria-pressed="false" title="Anglicky" aria-label="Anglicky">EN</button>
+            <button id="lang-de" onclick="setLang('de-DE')" aria-pressed="false" title="Německy" aria-label="Německy">DE</button>
+            <button id="lang-fr" onclick="setLang('fr-FR')" aria-pressed="false" title="Francouzsky" aria-label="Francouzsky">FR</button>
+            <button id="lang-es" onclick="setLang('es-ES')" aria-pressed="false" title="Španělsky" aria-label="Španělsky">ES</button>
+            <button id="lang-uk" onclick="setLang('uk-UA')" aria-pressed="false" title="Українська (ukrajinština)" aria-label="Українська (ukrajinština)">UA</button>
+            <button id="btn-translate" onclick="toggleTranslation()" aria-pressed="false" hidden>Překlad</button>
+            <button id="main-swap" hidden onclick="swapLanguages()" title="Prohodit jazyky" aria-label="Prohodit jazyky">↔</button>
+            <span id="main-pair" aria-live="polite">CZ</span>
+        </div>
+        </div>
     </div>
 
     <!-- QR MODAL -->
@@ -289,19 +314,19 @@
         <div id="output-en" class="column"></div>
 
         <div id="output" class="column">
+            <div class="intro-layout"><div class="intro-text">
             Klikněte na START pro český přepis. Pro jiný jazyk nejdřív vyberte jazyk řeči. Překlad zapnete tlačítkem Překlad. Cílem je čeština; jiný cílový jazyk vyberte jako druhý. Tlačítko ↔ prohodí směr. Vybraný jazyk vypnete opětovným kliknutím; zůstane přepis v druhém jazyce bez překladu.<br>
 
-            <p style="color:#ffcc00; text-align:center; font-weight:normal">
-                Kratofon zatím funguje<br>
-                pouze na stolních PC a noteboocích,<br>
-                v prohlížečích Edge a Chrome.<br>
-                přičemž Edge vrací mnohem lepší rozpoznání mluvy.
-            </p>
+            <div class="intro-compatibility">
+                <h2>Prohlížeče a zařízení</h2>
+                <p>Kratofon používejte v prohlížeči <strong style="color: #ffcc00;">Edge</strong> nebo <strong style="color: #ffcc00;">Chrome</strong>. Na počítači se mi při přepisu nejvíc osvědčil Edge.<br>Na tabletu s Androidem jsem úspěšně vyzkoušel Chrome.</p>
+            </div>
 
+            </div><div class="intro-video">
             <iframe
                 width="400"
                 height="225"
-                style="display:block; margin:11px auto"
+                class="intro-player"
                 src="https://www.youtube.com/embed/eHDv967b1WQ?si=RuOeJvyOepK43z2D"
                 title="Kratofon elektronické ucho v akci"
                 frameborder="0"
@@ -309,6 +334,7 @@
                 referrerpolicy="strict-origin-when-cross-origin"
                 allowfullscreen>
             </iframe>
+            </div></div>
         </div>
     </div>
 
@@ -785,7 +811,10 @@
                     background: #555;
                     margin: 2px 0;
                 }
-            </style>
+                .intro-compatibility { margin-top: 21px; font-size: 0.85em; line-height: 1.5; color: #ccc; text-align: left; }
+        .intro-compatibility h2 { margin: 0 0 8px; font-size: 1em; font-weight: bold; color: #ffcc00; }
+        .intro-compatibility p { margin: 0; }
+    </style>
         `;
 
         doc.body.innerHTML = `
@@ -990,5 +1019,108 @@
     }
 </script>
 
+<script>
+    // Zarovnat jazyky pod START i při změně velikosti okna nebo přiblížení.
+    function alignLanguageRow() {
+        const row = document.querySelector('.language-row');
+        const start = document.getElementById('btn-toggle');
+        const offset = Math.max(0, start.getBoundingClientRect().left - row.getBoundingClientRect().left);
+        row.style.paddingLeft = (row.clientWidth >= 700 ? offset : 0) + 'px';
+        row.style.boxSizing = 'border-box';
+    }
+    new ResizeObserver(alignLanguageRow).observe(document.querySelector('.primary-row'));
+    window.addEventListener('resize', alignLanguageRow);
+    alignLanguageRow();
+</script>
+<script>
+// Měření vstupu je místní, bez nahrávání a bez přehrávání do reproduktorů.
+let meterStream=null, meterContext=null, meterTimer=null, meterGeneration=0;
+let meterLevel=0, meterState='off';
+function makeInputMeter(doc) {
+    const box=doc.createElement('div');
+    box.className='input-meter';
+    box.style.cssText='width:150px;max-width:35vw;height:8px;box-sizing:border-box;border:1px solid #888;background:#000;overflow:hidden;flex-shrink:0';
+    box.setAttribute('role','meter');box.setAttribute('aria-label','Úroveň mikrofonu');
+    box.setAttribute('aria-valuemin','0');box.setAttribute('aria-valuemax','100');
+    const fill=doc.createElement('div');
+    fill.style.cssText='height:100%;width:0;background:lime;transition:width 80ms linear';
+    box.appendChild(fill);return box;
+}
+const mainInputMeter=makeInputMeter(document);
+document.querySelector('.language-row').appendChild(mainInputMeter);
+function paintInputMeters() {
+    const boxes=[mainInputMeter];
+    if(pipWindow && !pipWindow.closed) {
+        const box=pipWindow.document.querySelector('.input-meter');if(box)boxes.push(box);
+    }
+    for(const box of boxes){
+        box.firstElementChild.style.width=meterLevel+'%';
+        box.setAttribute('aria-valuenow',String(Math.round(meterLevel)));
+        box.style.borderColor=meterState==='error'?'#ffcc00':'#888';
+        box.title=meterState==='error'?'Měření mikrofonu není dostupné':meterState==='waiting'?'Čekám na přístup k mikrofonu':meterState==='off'?'Mikrofon: měření vypnuto':'Úroveň vstupního zvuku';
+    }
+}
+function stopInputMeter() {
+    meterGeneration++;
+    clearInterval(meterTimer);meterTimer=null;
+    if(meterStream)meterStream.getTracks().forEach(t=>t.stop());meterStream=null;
+    if(meterContext)meterContext.close().catch(()=>{});meterContext=null;
+    meterLevel=0;meterState='off';paintInputMeters();
+}
+async function startInputMeter() {
+    stopInputMeter();const generation=meterGeneration;
+    meterState='waiting';paintInputMeters();
+    let stream=null, context=null;
+    try {
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        context=new AudioContextClass();
+        const resumed=context.resume();
+        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+        if(generation!==meterGeneration || !run){stream.getTracks().forEach(t=>t.stop());await context.close();return;}
+        meterStream=stream;meterContext=context;
+        await resumed;
+        if(generation!==meterGeneration || !run)return;
+        const source=context.createMediaStreamSource(stream), analyser=context.createAnalyser();
+        analyser.fftSize=1024;source.connect(analyser);
+        const samples=new Float32Array(analyser.fftSize);
+        meterState='active';
+        meterTimer=setInterval(()=>{
+            analyser.getFloatTimeDomainData(samples);
+            let sum=0;for(const value of samples)sum+=value*value;
+            const rms=Math.sqrt(sum/samples.length);
+            const level=rms<0.001?0:Math.max(0,Math.min(100,(20*Math.log10(rms)+60)/60*100));
+            meterLevel=Math.max(level,meterLevel*0.65);paintInputMeters();
+        },100);
+        stream.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>{
+            if(generation===meterGeneration){stopInputMeter();meterState='error';paintInputMeters();}
+        }));
+    } catch(error) {
+        if(stream)stream.getTracks().forEach(t=>t.stop());
+        if(context && context.state!=='closed')context.close().catch(()=>{});
+        if(generation===meterGeneration){stopInputMeter();meterState='error';paintInputMeters();}
+    }
+}
+const startBeforeMeter=startRecognition;
+startRecognition=function(){startBeforeMeter();if(run)startInputMeter();};
+const stopBeforeMeter=stopRecognition;
+stopRecognition=function(){stopInputMeter();stopBeforeMeter();};
+const updateBeforeMeter=updatePipStartButton;
+updatePipStartButton=function(){updateBeforeMeter();if(!run && meterState!=='off')stopInputMeter();};
+const buildBeforeMeter=buildPipWindow;
+buildPipWindow=function(){
+    buildBeforeMeter();
+    const header=pipWindow.document.getElementById('pip-pair');
+    header.style.boxSizing='border-box';header.style.display='flex';header.style.alignItems='center';header.style.gap='12px';
+    // Samostatný pruh, aby aktualizace názvu jazyků ukazatel neodstranila.
+    const box=makeInputMeter(pipWindow.document);
+    box.style.position='absolute';box.style.top='6px';box.style.left='50%';box.style.transform='translateX(-50%)';
+    pipWindow.document.body.appendChild(box);paintInputMeters();
+};
+window.addEventListener('pagehide',stopInputMeter);
+paintInputMeters();
+
+</script>
 </body>
 </html>
+
+
