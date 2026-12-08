@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--5_4 indikator-->
+<!DOCTYPE html><!--5_4 indikator--IT--RU-->
 <html lang="cs">
 <head>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z04Y4RZYFV"></script>
@@ -11,9 +11,10 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Kratofon přepisuje řeč v sedmi jazycích: česky, slovensky, anglicky, německy, francouzsky, španělsky a ukrajinsky. Překlad zapnete jedním tlačítkem.">
+    <meta name="description" content="Kratofon přepisuje řeč v devíti jazycích: česky, slovensky, anglicky, německy, francouzsky, španělsky, italsky, ukrajinsky a rusky. Překlad zapnete jedním tlačítkem.">
     <title>Kratofon 5.4 - elektronické ucho</title>
-    <link rel="icon" href="kratofon.ico" type="image/x-icon">
+    <link rel="icon" href="kratofon.ico">
+
     <style>
         body {
             background-color: black;
@@ -276,7 +277,9 @@
             <button id="lang-de" onclick="setLang('de-DE')" aria-pressed="false" title="Německy" aria-label="Německy">DE</button>
             <button id="lang-fr" onclick="setLang('fr-FR')" aria-pressed="false" title="Francouzsky" aria-label="Francouzsky">FR</button>
             <button id="lang-es" onclick="setLang('es-ES')" aria-pressed="false" title="Španělsky" aria-label="Španělsky">ES</button>
+            <button id="lang-it" onclick="setLang('it-IT')" aria-pressed="false" title="Italsky" aria-label="Italsky">IT</button>
             <button id="lang-uk" onclick="setLang('uk-UA')" aria-pressed="false" title="Українська (ukrajinština)" aria-label="Українська (ukrajinština)">UA</button>
+            <button id="lang-ru" onclick="setLang('ru-RU')" aria-pressed="false" title="Rusky" aria-label="Rusky">RU</button>
             <button id="btn-translate" onclick="toggleTranslation()" aria-pressed="false" hidden>Překlad</button>
             <button id="main-swap" hidden onclick="swapLanguages()" title="Prohodit jazyky" aria-label="Prohodit jazyky">↔</button>
             <span id="main-pair" aria-live="polite">CZ</span>
@@ -517,7 +520,7 @@
     }
 
     function updateLanguageControls() {
-        for (const [id, lang] of [['cs', 'cs-CZ'], ['sk', 'sk-SK'], ['en', 'en-US'], ["de","de-DE"], ["fr","fr-FR"], ["es","es-ES"], ["uk","uk-UA"]]) {
+        for (const [id, lang] of [['cs', 'cs-CZ'], ['sk', 'sk-SK'], ['en', 'en-US'], ["de","de-DE"], ["fr","fr-FR"], ["es","es-ES"], ["it","it-IT"], ["uk","uk-UA"], ["ru","ru-RU"]]) {
             const button = document.getElementById('lang-' + id);
             const selected = lang === currentLang || lang === secondLang;
             button.classList.toggle('active-lang', selected);
