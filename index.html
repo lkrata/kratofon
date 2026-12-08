@@ -97,6 +97,15 @@
             gap: 20px;
         }
 
+        #output-container.translating {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            background-image: linear-gradient(#ffcc00, #ffcc00);
+            background-size: 2px 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: scroll;
+        }
         .column {
             flex: 1;
             font-size: 20px;
@@ -106,9 +115,14 @@
             word-break: break-word;
         }
 
+        #output-container.translating > #output {
+            padding-left: 20px;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
         #output-en {
-            border-right: 1px dashed #444;
-            padding-right: 15px;
+            min-width: 0;
             display: none;
         }
 
@@ -538,6 +552,7 @@
         document.getElementById('main-swap').hidden = currentLang === secondLang;
         document.getElementById('main-pair').textContent = pairLabel();
         outEn.style.display = translateMode ? 'block' : 'none';
+        cnt.classList.toggle('translating', translateMode);
         updatePipTranslationButton();
     }
 
